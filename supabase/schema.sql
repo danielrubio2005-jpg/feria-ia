@@ -85,6 +85,16 @@ create index if not exists chat_usage_session_idx on public.chat_usage (session_
 create index if not exists chat_usage_ip_idx on public.chat_usage (ip_hash, created_at);
 
 -- ------------------------------------------------------------
+-- Permisos: los proyectos nuevos de Supabase ya no dan acceso
+-- automático a las tablas. El servidor usa service_role (clave secreta);
+-- el navegador solo puede leer live_state.
+-- ------------------------------------------------------------
+grant usage on schema public to anon, authenticated, service_role;
+grant all privileges on all tables in schema public to service_role;
+grant all privileges on all sequences in schema public to service_role;
+grant select on public.live_state to anon, authenticated;
+
+-- ------------------------------------------------------------
 -- Seguridad: RLS activado en todo. El servidor (Next.js) usa la
 -- clave secreta y salta RLS. Desde el navegador solo se puede
 -- LEER live_state (para la sincronización en tiempo real).
