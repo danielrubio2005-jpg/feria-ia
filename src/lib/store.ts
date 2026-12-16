@@ -179,6 +179,7 @@ const memoryStore: Store = {
 /* ------------------------------------------------------------------ */
 
 let client: SupabaseClient | null = null;
+let liveCache: { at: number; value: LiveState } | null = null;
 function sb(): SupabaseClient {
   if (!client) {
     client = createClient(env.supabaseUrl, env.supabaseSecret, {
@@ -352,6 +353,8 @@ const supabaseStore: Store = {
     return rows(await sb().from("gift_leads").select("*").order("created_at", { ascending: false })).map(mapLead);
   },
   async getLive() {
+    // Caché de 700 ms por instancia: con 40 portátiles sondeando no saturamos la base de datos
+    if (liveCache && Date.now() - liveCache.at < 700) return liveCache.value;
     const data = check(await sb().from("live_state").select("*").eq("id", 1).maybeSingle());
     if (!data) {
       const fresh = defaultLive();
@@ -360,7 +363,9 @@ const supabaseStore: Store = {
         .upsert({ id: 1, slide_id: fresh.slideId, locked: fresh.locked, show_qr: fresh.showQr });
       return fresh;
     }
-    return mapLive(data);
+    const value = mapLive(data);
+    liveCache = { at: Date.now(), value };
+    return value;
   },
   async setLive(patch) {
     const row: Record<string, unknown> = { id: 1, updated_at: now() };
@@ -368,7 +373,9 @@ const supabaseStore: Store = {
     if (patch.locked !== undefined) row.locked = patch.locked;
     if (patch.showQr !== undefined) row.show_qr = patch.showQr;
     const data = check(await sb().from("live_state").upsert(row).select("*").single());
-    return mapLive(data);
+    const value = mapLive(data);
+    liveCache = { at: Date.now(), value };
+    return value;
   },
   async logChat(entry) {
     const res = await sb()
@@ -384,11 +391,20 @@ const supabaseStore: Store = {
     if (res.error) throw new Error(res.error.message);
     return res.count ?? 0;
   },
-  async heartbeat() {
-    /* En Supabase usamos Presence en tiempo real */
+  async heartbeat(clientId, role) {
+    const res = await sb()
+      .from("live_presence")
+      .upsert({ client_id: clientId, role, last_seen: now() }, { onConflict: "client_id" });
+    if (res.error) console.error("live_presence", res.error.message);
   },
   async countPresence() {
-    return 0;
+    const since = new Date(Date.now() - 50_000).toISOString();
+    const res = await sb()
+      .from("live_presence")
+      .select("client_id", { count: "exact", head: true })
+      .eq("role", "student")
+      .gte("last_seen", since);
+    return res.error ? 0 : (res.count ?? 0);
   },
 };
 

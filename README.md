@@ -252,6 +252,14 @@ create table if not exists public.live_state (
 );
 insert into public.live_state (id) values (1) on conflict (id) do nothing;
 
+-- Presencia de respaldo (latidos de cada portátil)
+create table if not exists public.live_presence (
+  client_id text primary key,
+  role text not null,
+  last_seen timestamptz not null default now()
+);
+create index if not exists live_presence_seen_idx on public.live_presence (last_seen);
+
 -- Registro de uso del asistente (para los límites anti-abuso)
 create table if not exists public.chat_usage (
   id bigserial primary key,
@@ -286,6 +294,7 @@ alter table public.feedback enable row level security;
 alter table public.gift_leads enable row level security;
 alter table public.live_state enable row level security;
 alter table public.chat_usage enable row level security;
+alter table public.live_presence enable row level security;
 
 drop policy if exists "live_state lectura publica" on public.live_state;
 create policy "live_state lectura publica" on public.live_state

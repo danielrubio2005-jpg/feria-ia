@@ -61,8 +61,15 @@ export function useLive() {
           }
         });
     }
-    // Sondeo de respaldo: rápido si no hay tiempo real, lento si lo hay
-    const id = setInterval(() => refresh(), sb ? 6000 : 1500);
+    // Sondeo de respaldo: cada 1,5 s si el tiempo real no conecta; cada 6 s si funciona
+    let timer: ReturnType<typeof setTimeout>;
+    const loop = () => {
+      timer = setTimeout(async () => {
+        await refresh();
+        loop();
+      }, subscribed.current ? 6000 : 1500);
+    };
+    loop();
     const onOnline = () => {
       setConn(subscribed.current ? "live" : "polling");
       refresh();
@@ -73,7 +80,7 @@ export function useLive() {
     window.addEventListener("offline", onOffline);
     document.addEventListener("visibilitychange", onVisible);
     return () => {
-      clearInterval(id);
+      clearTimeout(timer);
       window.removeEventListener("online", onOnline);
       window.removeEventListener("offline", onOffline);
       document.removeEventListener("visibilitychange", onVisible);
@@ -86,54 +93,61 @@ export function useLive() {
 
 /**
  * Presencia: cuántos alumnos hay conectados.
- * Con Supabase usa Realtime Presence; en modo demo, latidos al servidor.
+ * Usa Realtime Presence y, siempre, latidos al servidor como respaldo
+ * (por si la red o el proyecto bloquean el tiempo real). Se muestra el mayor.
  */
 export function usePresence(role: "student" | "presenter" | "projector", clientId: string, enabled = true) {
-  const [students, setStudents] = useState(0);
+  const [rtCount, setRtCount] = useState(0);
+  const [hbCount, setHbCount] = useState(0);
 
   useEffect(() => {
     if (!enabled || !clientId) return;
     const sb = browserSupabase();
-    if (sb) {
-      const channel = sb.channel("stand-room", { config: { presence: { key: clientId } } });
-      const recount = () => {
-        const state = channel.presenceState<{ role: string }>();
-        let n = 0;
-        for (const key of Object.keys(state)) if (state[key]?.some((p) => p.role === "student")) n++;
-        setStudents(n);
-      };
-      channel
-        .on("presence", { event: "sync" }, recount)
-        .on("presence", { event: "join" }, recount)
-        .on("presence", { event: "leave" }, recount)
-        .subscribe(async (status) => {
-          if (status === "SUBSCRIBED") await channel.track({ role, at: Date.now() });
-        });
-      return () => {
-        sb.removeChannel(channel);
-      };
-    }
-    // Modo demo
+    if (!sb) return;
+    const channel = sb.channel("stand-room", { config: { presence: { key: clientId } } });
+    const recount = () => {
+      const state = channel.presenceState<{ role: string }>();
+      let n = 0;
+      for (const key of Object.keys(state)) if (state[key]?.some((p) => p.role === "student")) n++;
+      setRtCount(n);
+    };
+    channel
+      .on("presence", { event: "sync" }, recount)
+      .on("presence", { event: "join" }, recount)
+      .on("presence", { event: "leave" }, recount)
+      .subscribe(async (status) => {
+        if (status === "SUBSCRIBED") await channel.track({ role, at: Date.now() });
+      });
+    return () => {
+      sb.removeChannel(channel);
+    };
+  }, [role, clientId, enabled]);
+
+  useEffect(() => {
+    if (!enabled || !clientId) return;
     const beat = () =>
       fetch("/api/live/heartbeat", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ clientId, role }),
       }).catch(() => {});
-    const count = () =>
-      fetch("/api/live/heartbeat", { cache: "no-store" })
-        .then((r) => r.json())
-        .then((d) => typeof d?.count === "number" && setStudents(d.count))
-        .catch(() => {});
     beat();
-    count();
-    const a = setInterval(beat, 15000);
-    const b = setInterval(count, 4000);
+    const a = setInterval(beat, 20000);
+    let b: ReturnType<typeof setInterval> | undefined;
+    if (role === "presenter") {
+      const count = () =>
+        fetch("/api/live/heartbeat", { cache: "no-store" })
+          .then((r) => r.json())
+          .then((d) => typeof d?.count === "number" && setHbCount(d.count))
+          .catch(() => {});
+      count();
+      b = setInterval(count, 5000);
+    }
     return () => {
       clearInterval(a);
-      clearInterval(b);
+      if (b) clearInterval(b);
     };
   }, [role, clientId, enabled]);
 
-  return students;
+  return Math.max(rtCount, hbCount);
 }
