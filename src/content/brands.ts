@@ -14,4 +14,16 @@ export const BRANDS: Record<BrandId, { name: string; maker: string; color: strin
  * Logos oficiales opcionales. Guarda el SVG en public/logos/ y pon aquí el archivo,
  * por ejemplo: chatgpt: "chatgpt.svg". Si no hay archivo se usa la insignia de iniciales.
  */
-export const LOGO_FILES: Partial<Record<BrandId, string>> = {};
+/**
+ * Logos en public/logos/ (256×256).
+ * - fill: el archivo es el icono completo y ocupa toda la insignia; bg rellena el borde.
+ * - sin fill: el símbolo va centrado sobre fondo blanco.
+ * Si una IA no tiene logo aquí, se muestran sus iniciales.
+ */
+export const LOGO_FILES: Partial<Record<BrandId, { file: string; fill?: boolean; bg?: string }>> = {
+  chatgpt: { file: "chatgpt.png", fill: true, bg: "#16a180" },
+  claude: { file: "claude.png", fill: true, bg: "#d77655" },
+  gemini: { file: "gemini.png" },
+  copilot: { file: "copilot.png" },
+  grok: { file: "grok.png", fill: true, bg: "#000000" },
+};

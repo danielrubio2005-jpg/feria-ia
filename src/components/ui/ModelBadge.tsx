@@ -11,7 +11,7 @@ export function ModelBadge({ id, size = 36, ring = false }: { id: BrandId; size?
       style={{
         width: size,
         height: size,
-        background: logo ? "#ffffff" : `linear-gradient(145deg, ${b.color}, ${b.color}bb)`,
+        background: logo ? (logo.bg ?? "#ffffff") : `linear-gradient(145deg, ${b.color}, ${b.color}bb)`,
         color: dark ? "#071029" : "#ffffff",
         fontSize: size * (b.mono.length > 2 ? 0.34 : 0.42),
         fontStretch: "105%",
@@ -22,7 +22,14 @@ export function ModelBadge({ id, size = 36, ring = false }: { id: BrandId; size?
     >
       {logo ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={`/logos/${logo}`} alt="" width={size * 0.7} height={size * 0.7} />
+        <img
+          src={`/logos/${logo.file}`}
+          alt=""
+          width={Math.round(size * (logo.fill ? 1 : 0.74))}
+          height={Math.round(size * (logo.fill ? 1 : 0.74))}
+          className="block"
+          draggable={false}
+        />
       ) : (
         b.mono
       )}
