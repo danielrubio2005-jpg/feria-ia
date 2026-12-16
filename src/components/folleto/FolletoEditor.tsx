@@ -6,27 +6,33 @@ import { getFlag, setFlag } from "@/lib/client";
 import { Brand } from "../ui/Brand";
 import { FORMATS, Poster, type PosterData, type PosterFormat } from "./Poster";
 
+const listEs = (a: string[]) => (a.length < 2 ? a.join("") : `${a.slice(0, -1).join(", ")} y ${a[a.length - 1]}`);
+
+const STORAGE_KEY = "aci_poster_v2";
+
 const initial = (): PosterData => ({
+  hook: "¿Enero te da miedo?",
   standName: eventConfig.standName,
   title: "Guía básica para aprobar todos tus exámenes con IA",
-  subtitle: eventConfig.posterSubtitle,
   dateLabel: eventConfig.dateLabel,
   timeLabel: timeLabel(),
   room: placeLabel(),
+  seats: `Solo ${eventConfig.capacity} plazas`,
   faculty: eventConfig.university,
-  speakers: eventConfig.speakers.join(" · "),
-  careers: eventConfig.careers.join(" · "),
+  speakers: listEs(eventConfig.speakers),
+  careers: listEs(eventConfig.careers),
   qrUrl: `${siteUrl()}/inscripcion`,
   shortUrl: shortUrl("/inscripcion"),
 });
 
 const FIELDS: { key: keyof PosterData; label: string }[] = [
-  { key: "standName", label: "Nombre del stand" },
-  { key: "title", label: "Título principal" },
-  { key: "subtitle", label: "Subtítulo" },
+  { key: "hook", label: "Frase gancho (a mano)" },
+  { key: "standName", label: "Título grande" },
+  { key: "title", label: "Frase bajo el título" },
   { key: "dateLabel", label: "Fecha" },
   { key: "timeLabel", label: "Hora" },
   { key: "room", label: "Lugar / aula" },
+  { key: "seats", label: "Plazas (déjalo vacío para ocultarlo)" },
   { key: "speakers", label: "Ponentes" },
 ];
 
@@ -42,7 +48,7 @@ export function FolletoEditor() {
   const { w, h } = FORMATS[format];
 
   useEffect(() => {
-    const saved = getFlag("aci_poster");
+    const saved = getFlag(STORAGE_KEY);
     if (saved) {
       try {
         setData((d) => ({ ...d, ...JSON.parse(saved), qrUrl: d.qrUrl, shortUrl: d.shortUrl }));
@@ -53,7 +59,7 @@ export function FolletoEditor() {
   }, []);
 
   useEffect(() => {
-    setFlag("aci_poster", JSON.stringify(data));
+    setFlag(STORAGE_KEY, JSON.stringify(data));
   }, [data]);
 
   // Aviso si el texto editado no cabe en el cartel
