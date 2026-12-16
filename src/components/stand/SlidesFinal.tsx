@@ -1,44 +1,96 @@
 "use client";
-import { useEffect, useState } from "react";
-import { motion } from "motion/react";
-import { RotateCcw, Send, Trophy, X, Check, Bot, FileText } from "lucide-react";
+import { Fragment, useEffect, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import {
+  ArrowRight,
+  Bot,
+  Braces,
+  Brain,
+  Check,
+  CheckCircle2,
+  Dices,
+  FileText,
+  GalleryVerticalEnd,
+  HelpCircle,
+  Layers,
+  ListChecks,
+  MessageCircleWarning,
+  PenLine,
+  Puzzle,
+  RotateCcw,
+  SearchCheck,
+  Send,
+  Sparkles,
+  Target,
+  Trophy,
+  X,
+  XCircle,
+} from "lucide-react";
 import { eventConfig, siteUrl, shortUrl } from "@config/event";
 import { CURIOSITIES, MISTAKES, TRICKS } from "@/content/tricks";
 import { QUIZ } from "@/content/quiz";
 import { getFlag, getSessionId, postJson, setFlag } from "@/lib/client";
 import { CopyButton } from "../ui/CopyButton";
+import { Rich } from "../ui/Rich";
 import { QR } from "../ui/QR";
 import { Scale, Stars } from "../ui/Scale";
 import { GiftForm } from "../GiftModal";
 import { Card, SlideFrame } from "./SlideFrame";
 
 /* ------------------------------------------------------------------ */
+const TRICK_ICONS = {
+  list: ListChecks,
+  question: HelpCircle,
+  search: SearchCheck,
+  braces: Braces,
+  layers: Layers,
+  target: Target,
+  pen: PenLine,
+  cards: GalleryVerticalEnd,
+} as const;
+
 export function SlideTrucos() {
   const [flipped, setFlipped] = useState<string | null>(null);
   return (
-    <SlideFrame section="3 · Trucos" title="Trucos que sorprenden" lead="Pulsa una tarjeta para darle la vuelta y copiar el prompt." wide>
+    <SlideFrame section="3 · Trucos" title="Trucos que sorprenden" lead="Pulsa una carta para ver el prompt." wide>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {TRICKS.map((t) => {
+        {TRICKS.map((t, i) => {
           const on = flipped === t.id;
+          const Icon = TRICK_ICONS[t.icon];
           return (
-            <div key={t.id} className={`flip h-[290px] ${on ? "is-flipped" : ""}`}>
+            <motion.div
+              key={t.id}
+              initial={{ opacity: 0, y: 12, rotate: -1 }}
+              animate={{ opacity: 1, y: 0, rotate: 0 }}
+              transition={{ delay: i * 0.05 }}
+              className={`flip h-[250px] ${on ? "is-flipped" : ""}`}
+            >
               <div className="flip-inner relative h-full w-full">
                 <button
                   type="button"
                   onClick={() => setFlipped(t.id)}
-                  className="flip-face glass absolute inset-0 flex flex-col justify-between rounded-[var(--radius-card)] p-5 text-left hover:border-cyan/50"
+                  className="flip-face absolute inset-0 flex flex-col justify-between overflow-hidden rounded-[var(--radius-card)] border p-5 text-left"
+                  style={{ borderColor: t.color + "66", background: `linear-gradient(160deg, ${t.color}22, rgba(10,23,51,0.92) 55%)` }}
                   aria-label={`Ver truco: ${t.name}`}
                   tabIndex={on ? -1 : 0}
                 >
+                  <span className="grid h-12 w-12 place-items-center rounded-2xl" style={{ background: t.color + "2e", color: t.color }}>
+                    <Icon size={24} />
+                  </span>
                   <span>
-                    <span className="block text-xl leading-tight font-extrabold text-white" style={{ fontStretch: "108%" }}>
+                    <span className="block text-xl leading-tight font-extrabold text-white" style={{ fontStretch: "106%" }}>
                       {t.name}
                     </span>
-                    <span className="mt-3 block text-mist">{t.hook}</span>
+                    <Rich text={t.hook} className="mt-2 block text-sm text-mist" />
                   </span>
-                  <span className="text-sm font-semibold text-gold">Dar la vuelta</span>
+                  <span className="text-xs font-semibold" style={{ color: t.color }}>
+                    Dar la vuelta ↻
+                  </span>
                 </button>
-                <div className="flip-face flip-back glass-strong glow-gold absolute inset-0 flex flex-col rounded-[var(--radius-card)] p-4">
+                <div
+                  className="flip-face flip-back glass-strong absolute inset-0 flex flex-col rounded-[var(--radius-card)] border-2 p-4"
+                  style={{ borderColor: t.color }}
+                >
                   <pre className="prompt-text min-h-0 flex-1 overflow-auto !text-[12px] scrollbar-thin">{t.prompt}</pre>
                   <p className="mt-2 text-xs text-muted">Cuándo: {t.when}</p>
                   <div className="mt-2 flex gap-2">
@@ -49,7 +101,7 @@ export function SlideTrucos() {
                   </div>
                 </div>
               </div>
-            </div>
+            </motion.div>
           );
         })}
       </div>
@@ -57,37 +109,139 @@ export function SlideTrucos() {
   );
 }
 
+/* Errores: pantalla dividida «suspende» / «aprueba» */
 export function SlideErrores() {
   return (
-    <SlideFrame section="3 · Trucos" title="Errores que hacen suspender" lead="La IA no suspende: suspende quien entrega sin revisar.">
-      <ul className="grid gap-3 lg:grid-cols-2">
-        {MISTAKES.map((m) => (
-          <li key={m.bad} className="glass rounded-[var(--radius-card)] p-5">
-            <p className="flex items-start gap-2 text-lg font-bold text-white">
-              <X className="mt-1 shrink-0 text-bad" size={20} /> {m.bad}
-            </p>
-            <p className="mt-2 flex items-start gap-2 text-mist">
-              <Check className="mt-0.5 shrink-0 text-ok" size={18} /> {m.fix}
-            </p>
-          </li>
+    <SlideFrame section="3 · Trucos" title="Lo que suspende vs. lo que aprueba" wide>
+      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-x-3 gap-y-2.5">
+        <p className="flex items-center gap-2 pb-1 text-lg font-bold text-bad">
+          <XCircle size={22} /> Suspende
+        </p>
+        <span />
+        <p className="flex items-center gap-2 pb-1 text-lg font-bold text-ok">
+          <CheckCircle2 size={22} /> Aprueba
+        </p>
+        {MISTAKES.map((m, i) => (
+          <Fragment key={m.bad}>
+            <motion.div
+              initial={{ opacity: 0, x: -12 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: i * 0.08 }}
+              className="rounded-2xl border border-bad/40 bg-bad/10 px-4 py-3 font-semibold text-white"
+            >
+              {m.bad}
+            </motion.div>
+            <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 + i * 0.08 }} className="text-gold">
+              <ArrowRight size={22} />
+            </motion.span>
+            <motion.div
+              initial={{ opacity: 0, x: 12 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.15 + i * 0.08 }}
+              className="rounded-2xl border border-ok/40 bg-ok/10 px-4 py-3 text-mist"
+            >
+              <Rich text={m.fix} />
+            </motion.div>
+          </Fragment>
         ))}
-      </ul>
+      </div>
     </SlideFrame>
   );
 }
 
+/* Curiosidades: bento con micro-interacciones */
+const VARIANTS = [
+  "La inflación es la **subida generalizada** de precios.",
+  "Hay inflación cuando **suben los precios** de casi todo.",
+  "Es la **pérdida de poder de compra** del dinero.",
+];
+
 export function SlideCuriosidades() {
+  const [variant, setVariant] = useState(0);
+  const [split, setSplit] = useState(false);
+  const c = Object.fromEntries(CURIOSITIES.map((x) => [x.id, x]));
+  const tile = "glass rounded-[var(--radius-card)] p-5";
   return (
-    <SlideFrame section="3 · Trucos" title="Cómo «piensan» los LLM" lead="Cinco curiosidades que explican sus aciertos y sus fallos.">
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {CURIOSITIES.map((c, i) => (
-          <Card key={c.title} className={i === 0 ? "md:col-span-2 xl:col-span-1" : ""}>
-            <h3 className="text-xl font-extrabold text-white" style={{ fontStretch: "108%" }}>
-              {c.title}
-            </h3>
-            <p className="mt-2 leading-relaxed text-mist">{c.text}</p>
-          </Card>
-        ))}
+    <SlideFrame section="3 · Trucos" title="Cómo «piensan» por dentro" wide>
+      <div className="grid gap-4 md:grid-cols-3 md:grid-rows-[auto_auto]">
+        <div className={`${tile} md:row-span-2 flex flex-col`}>
+          <Sparkles className="text-gold" size={28} />
+          <h3 className="mt-3 text-2xl font-extrabold text-white" style={{ fontStretch: "106%" }}>
+            {c.prediccion!.title}
+          </h3>
+          <Rich text={c.prediccion!.text} className="mt-2 block text-mist" />
+          <div className="mt-auto pt-6">
+            <p className="text-sm text-muted">«La oferta y la…»</p>
+            {[
+              ["demanda", 91],
+              ["competencia", 5],
+              ["inflación", 4],
+            ].map(([w, p], i) => (
+              <div key={w as string} className="mt-2 grid grid-cols-[100px_1fr_40px] items-center gap-2 text-sm">
+                <span className={i === 0 ? "font-bold text-gold" : "text-mist"}>{w}</span>
+                <span className="h-2.5 rounded-r-[4px] bg-navy-950/70">
+                  <motion.span
+                    className="block h-2.5 rounded-r-[4px]"
+                    style={{ background: i === 0 ? "#E9B949" : "#2bb7c9" }}
+                    initial={{ width: 0 }}
+                    animate={{ width: `${p}%` }}
+                    transition={{ delay: 0.3 + i * 0.1, type: "spring", damping: 22 }}
+                  />
+                </span>
+                <span className="text-right text-muted tabular-nums">{p} %</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <button className={`${tile} text-left hover:border-cyan/50`} onClick={() => setSplit((v) => !v)} aria-pressed={split}>
+          <Puzzle className="text-cyan" size={26} />
+          <h3 className="mt-3 text-xl font-extrabold text-white">{c.tokens!.title}</h3>
+          <div className="mt-3 flex flex-wrap gap-1 text-lg font-semibold text-white">
+            {(split ? ["fer", "roc", "arr", "il"] : ["ferrocarril"]).map((p, i) => (
+              <motion.span
+                layout
+                key={p}
+                className="rounded-md px-2 py-0.5"
+                style={{ background: split ? ["#1f4b8f", "#0f5560", "#5a4a12", "#3b2f75"][i] : "#13254f" }}
+              >
+                {p}
+              </motion.span>
+            ))}
+          </div>
+          <Rich text={c.tokens!.text} className="mt-2 block text-sm text-mist" />
+          <span className="mt-1 block text-xs text-cyan">{split ? "Pulsa para juntar" : "Pulsa para trocear"}</span>
+        </button>
+
+        <div className={tile}>
+          <Dices className="text-cyan" size={26} />
+          <h3 className="mt-3 text-xl font-extrabold text-white">{c.azar!.title}</h3>
+          <AnimatePresence mode="wait">
+            <motion.p key={variant} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mt-2 min-h-[3rem] text-mist">
+              <Rich text={VARIANTS[variant]!} />
+            </motion.p>
+          </AnimatePresence>
+          <button className="btn-ghost mt-2 !px-3 !py-1.5 text-sm" onClick={() => setVariant((v) => (v + 1) % VARIANTS.length)}>
+            <RotateCcw size={14} /> Regenerar
+          </button>
+        </div>
+
+        <div className={tile}>
+          <Brain className="text-cyan" size={26} />
+          <h3 className="mt-3 text-xl font-extrabold text-white">{c.medio!.title}</h3>
+          <div className="mt-3 flex h-3 overflow-hidden rounded-full" aria-hidden>
+            <span className="w-1/4 bg-ok" />
+            <span className="w-1/2 bg-bad/60" />
+            <span className="w-1/4 bg-ok" />
+          </div>
+          <Rich text={c.medio!.text} className="mt-2 block text-sm text-mist" />
+        </div>
+
+        <div className={tile}>
+          <MessageCircleWarning className="text-gold" size={26} />
+          <h3 className="mt-3 text-xl font-extrabold text-white">{c.razon!.title}</h3>
+          <Rich text={c.razon!.text} className="mt-2 block text-sm text-mist" />
+        </div>
       </div>
     </SlideFrame>
   );

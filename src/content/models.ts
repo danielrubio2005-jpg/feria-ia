@@ -2,160 +2,195 @@
  * Datos del Apartado 1. Revisados el 16/12/2026 con las páginas oficiales
  * de OpenAI, Anthropic, Google, Microsoft y xAI. Los nombres cambian cada
  * pocos meses: actualiza aquí y se actualiza toda la presentación.
+ * Usa **negritas** para resaltar palabras clave.
  */
+import { BRANDS, type BrandId } from "./brands";
 
 export const DATA_REVIEWED = "diciembre de 2026";
 
+export type Tier = "Rápido" | "Equilibrado" | "Potente" | "Máximo" | "Tutor";
+
 export type ModelFamily = {
-  id: "chatgpt" | "claude" | "gemini" | "copilot" | "grok";
+  id: Exclude<BrandId, "perplexity">;
   name: string;
   maker: string;
   color: string;
-  tagline: string;
-  submodels: { name: string; role: string }[];
-  reasoning: string;
-  strengths: string[];
-  freePlan: string;
+  superpower: string;
+  submodels: { name: string; tier: Tier; role: string }[];
+  free: string;
   context: string;
+  reasoning: string;
+  example: { user: string; answer: string };
 };
 
 export const FAMILIES: ModelFamily[] = [
   {
     id: "chatgpt",
-    name: "ChatGPT",
-    maker: "OpenAI",
-    color: "#338ced",
-    tagline: "El generalista más usado: escribe, analiza datos y busca en la web.",
+    ...BRANDS.chatgpt,
+    superpower: "Analiza tus **Excel y datos** ejecutando código",
     submodels: [
-      { name: "GPT-6 Luna", role: "El modelo eficiente. Es el que usan los planes Free y Go." },
-      { name: "GPT-6 Sol", role: "El principal de los planes de pago (Plus y superiores)." },
-      { name: "GPT-6 Pro (Astra)", role: "El más potente, solo en el plan Pro." },
-      { name: "GPT-6.2", role: "Versión más nueva que ya ven algunas cuentas de pago." },
+      { name: "GPT-6 Luna", tier: "Rápido", role: "El del plan **gratis**" },
+      { name: "GPT-6 Sol", tier: "Equilibrado", role: "El principal de **pago**" },
+      { name: "GPT-6.2", tier: "Potente", role: "Lo más nuevo, en algunas cuentas" },
+      { name: "GPT-6 Pro", tier: "Máximo", role: "El más potente (plan Pro)" },
     ],
-    reasoning: "Selector de nivel de pensamiento: Instant, Medio, Alto, Extra alto y Pro (según plan).",
-    strengths: ["Análisis de datos y Excel con código", "Búsqueda web integrada", "Muy completo para casi todo"],
-    freePlan: "Sí. GPT-6 Luna con chats de texto prácticamente ilimitados.",
-    context: "Hasta ~1 M de tokens en la API (en la app, menos según plan).",
+    free: "Gratis con GPT-6 Luna",
+    context: "Hasta ~1 M tokens",
+    reasoning: "Instant → Medio → Alto → Extra alto",
+    example: {
+      user: "VAN: inversión 10.000 €, flujos de 4.000 € durante 3 años, al 5 %",
+      answer: "VAN = −10.000 + 4.000/1,05 + 4.000/1,05² + 4.000/1,05³ = **892,99 €** → el proyecto **es rentable** ✅",
+    },
   },
   {
     id: "claude",
-    name: "Claude",
-    maker: "Anthropic",
-    color: "#e76624",
-    tagline: "El que mejor redacta y el más fiable siguiendo instrucciones largas.",
+    ...BRANDS.claude,
+    superpower: "**Redacta** con naturalidad y sigue instrucciones largas",
     submodels: [
-      { name: "Claude Haiku 5.5", role: "El más rápido, para tareas simples y repetitivas." },
-      { name: "Claude Sonnet 5.5", role: "El equilibrio entre velocidad e inteligencia." },
-      { name: "Claude Opus 5.5", role: "Para trabajo complejo y largo: informes, análisis, código." },
-      { name: "Claude Fable 5.2", role: "Gama Mythos: el máximo razonamiento de Anthropic." },
+      { name: "Haiku 5.5", tier: "Rápido", role: "Responde **al instante**" },
+      { name: "Sonnet 5.5", tier: "Equilibrado", role: "Rapidez + **inteligencia**" },
+      { name: "Opus 5.5", tier: "Potente", role: "Trabajos **largos y complejos**" },
+      { name: "Fable 5.2", tier: "Máximo", role: "Su razonamiento **de élite**" },
     ],
-    reasoning: "Pensamiento adaptativo con nivel de esfuerzo (bajo, medio, alto).",
-    strengths: ["Redacción natural en español", "Documentos y PDFs largos", "Excel y código"],
-    freePlan: "Sí, con límites de uso diarios.",
-    context: "1 M de tokens en todos los modelos actuales (API).",
+    free: "Gratis con límite diario",
+    context: "1 M tokens",
+    reasoning: "Esfuerzo bajo, medio o alto",
+    example: {
+      user: "Mejora mi correo al profesor pidiendo revisión del examen",
+      answer: "«Buenos días, profesor: solicito **revisión** del examen de Macroeconomía del día 12. ¿Podría indicarme **fecha y hora**? Un saludo.»",
+    },
   },
   {
     id: "gemini",
-    name: "Gemini",
-    maker: "Google",
-    color: "#00a888",
-    tagline: "Integrado con Google: Búsqueda, Drive, Docs, Sheets y NotebookLM.",
+    ...BRANDS.gemini,
+    superpower: "Lee **PDFs enormes** y busca con Google",
     submodels: [
-      { name: "Gemini 3.8 Flash", role: "Rápido y muy capaz. El modelo del día a día." },
-      { name: "Gemini 3.5 Flash-Lite", role: "El más ligero y barato." },
-      { name: "Gemini 3.1 Pro", role: "Razonamiento avanzado para mates y problemas difíciles." },
-      { name: "Deep Think", role: "Modo de razonamiento extremo (plan Ultra)." },
+      { name: "3.5 Flash-Lite", tier: "Rápido", role: "Ligero y **barato**" },
+      { name: "3.8 Flash", tier: "Equilibrado", role: "El del **día a día**" },
+      { name: "3.1 Pro", tier: "Potente", role: "Para **mates** y problemas difíciles" },
+      { name: "Deep Think", tier: "Máximo", role: "Razona muchísimo (plan Ultra)" },
     ],
-    reasoning: "Niveles de razonamiento bajo, medio y alto; en la app eliges modelo rápido o Pro.",
-    strengths: ["Apuntes y PDFs muy largos", "Datos actualizados con Google", "NotebookLM para estudiar tus fuentes"],
-    freePlan: "Sí. Flash gratis; Pro con más límite en planes de pago.",
-    context: "1 M de tokens.",
+    free: "Gratis con Flash",
+    context: "1 M tokens",
+    reasoning: "Rápido o razonando; Pro para lo difícil",
+    example: {
+      user: "Resume el tema 4 (80 páginas) en 3 ideas para el examen",
+      answer: "1. La **política monetaria** actúa vía tipos _(p. 12)_ · 2. El **multiplicador** amplifica el gasto _(p. 31)_ · 3. Ojo con el **efecto expulsión** _(p. 58)_",
+    },
   },
   {
     id: "copilot",
-    name: "Copilot",
-    maker: "Microsoft",
-    color: "#d28e05",
-    tagline: "Usa modelos de OpenAI y vive dentro de Windows, Edge y Office.",
+    ...BRANDS.copilot,
+    superpower: "Vive dentro de **Word, Excel y PowerPoint**",
     submodels: [
-      { name: "Respuesta rápida", role: "Contesta al instante a preguntas sencillas." },
-      { name: "Smart", role: "Decide solo si pensar rápido o a fondo." },
-      { name: "Think Deeper", role: "Razona más tiempo para problemas complejos." },
-      { name: "Estudiar y aprender", role: "Te guía hacia la respuesta en lugar de dártela." },
+      { name: "Respuesta rápida", tier: "Rápido", role: "Contesta **al instante**" },
+      { name: "Smart", tier: "Equilibrado", role: "Decide **solo** cuánto pensar" },
+      { name: "Think Deeper", tier: "Potente", role: "Piensa **más tiempo**" },
+      { name: "Estudiar y aprender", tier: "Tutor", role: "Te **guía** sin darte la solución" },
     ],
-    reasoning: "Modos de conversación: rápido, Smart y Think Deeper.",
-    strengths: ["Word, Excel y PowerPoint (con Microsoft 365)", "Modo estudio guiado", "Gratis en Windows y Edge"],
-    freePlan: "Sí en la app de Copilot. Dentro de Office necesita suscripción o licencia.",
-    context: "Depende del modelo de OpenAI que use por detrás.",
+    free: "Gratis en la app (en Office, con licencia)",
+    context: "Según el modelo de OpenAI que use",
+    reasoning: "Rápido, Smart o Think Deeper",
+    example: {
+      user: "Fórmula de Excel para la cuota de un préstamo de 15.000 € a 5 años al 4 %",
+      answer: "`=PAGO(4%/12; 60; -15000)` → cuota mensual de **276,25 €**",
+    },
   },
   {
     id: "grok",
-    name: "Grok",
-    maker: "xAI",
-    color: "#e24d8b",
-    tagline: "Conectado a X: el más pegado a la actualidad del minuto.",
+    ...BRANDS.grok,
+    superpower: "**Actualidad** al minuto gracias a X",
     submodels: [
-      { name: "Grok 4.5", role: "Modelo de las apps (web, iOS, Android y X)." },
-      { name: "Grok 4.6", role: "Mejorado para tareas largas y trabajo visual." },
-      { name: "Grok 4.7", role: "El más reciente (octubre 2026), con 500 K de contexto en la API." },
+      { name: "Grok 4.5", tier: "Equilibrado", role: "El de la **app**" },
+      { name: "Grok 4.6", tier: "Potente", role: "Para **tareas largas**" },
+      { name: "Grok 4.7", tier: "Máximo", role: "El **más nuevo** (oct. 2026)" },
     ],
-    reasoning: "Modo rápido o modo razonamiento, según la pregunta.",
-    strengths: ["Actualidad y tendencias en tiempo real", "Tono directo", "Buen razonamiento"],
-    freePlan: "Sí, con límites.",
-    context: "Hasta 500 K tokens (Grok 4.7, API).",
+    free: "Gratis con límites",
+    context: "Hasta 500 K tokens",
+    reasoning: "Modo rápido o razonamiento",
+    example: {
+      user: "¿Qué se está diciendo hoy sobre el Euríbor?",
+      answer: "Te resumo lo que se publica hoy y te enlazo **3 fuentes**. ⚠️ El dato oficial, compruébalo en el **Banco de España**.",
+    },
   },
 ];
 
+export const TIER_STYLE: Record<Tier, string> = {
+  Rápido: "border-cyan/50 text-cyan",
+  Equilibrado: "border-mist/40 text-mist",
+  Potente: "border-gold/60 text-gold",
+  Máximo: "border-gold bg-gold text-navy-950",
+  Tutor: "border-ok/60 text-ok",
+};
+
 /* ---------------- Niveles de esfuerzo ---------------- */
+
+export const EFFORT_QUESTION = "Una empresa gana B = 40q − q². ¿Qué cantidad q maximiza el beneficio?";
 
 export const EFFORT_LEVELS = [
   {
     id: "bajo",
     label: "Bajo",
-    time: "2–5 s",
-    gauge: 0.18,
-    what: "Responde casi al instante, sin pararse a pensar.",
-    when: ["Redactar o reescribir un texto", "Definiciones y dudas sueltas", "Resumir un tema que ya entiendes"],
-    cost: "Gasta muy poca cuota del plan gratuito.",
+    gauge: 0.12,
+    time: "2 s",
+    depth: 1,
+    quota: 1,
+    analogy: "Como **responder de memoria**",
+    useFor: "Redactar, definiciones, dudas sueltas",
+    answer: ["**q = 20**"],
+    note: "Rápido, pero sin explicación: no sabes si está bien.",
   },
   {
     id: "medio",
     label: "Medio",
-    time: "10–30 s",
-    gauge: 0.55,
-    what: "Planifica antes de contestar y revisa lo que dice.",
-    when: ["Explicar un modelo (IS-LM, oferta-demanda)", "Comparar teorías", "Plantear un ejercicio antes de resolverlo"],
-    cost: "Gasto moderado. Buen equilibrio para estudiar.",
+    gauge: 0.5,
+    time: "15 s",
+    depth: 2,
+    quota: 2,
+    analogy: "Como **hacer el ejercicio en sucio**",
+    useFor: "Explicar un modelo, plantear ejercicios",
+    answer: ["Derivo: 40 − 2q = 0", "→ **q = 20**, beneficio **400 €**"],
+    note: "Ya ves el método.",
   },
   {
     id: "alto",
     label: "Alto",
-    time: "30 s – varios min",
-    gauge: 0.95,
-    what: "Explora varias vías, comprueba cálculos y se corrige.",
-    when: ["Optimización con restricciones", "Contrastes y regresión con varios pasos", "VAN, TIR y problemas financieros largos"],
-    cost: "Consume antes tu límite. Úsalo cuando el resultado importa.",
+    gauge: 0.9,
+    time: "1 min",
+    depth: 3,
+    quota: 3,
+    analogy: "Como **repasarlo antes de entregar**",
+    useFor: "Optimización, contrastes, VAN y TIR",
+    answer: [
+      "1. Derivo: 40 − 2q = 0 → **q = 20**",
+      "2. Segunda derivada: −2 < 0 → **es un máximo** ✓",
+      "3. B(20) = 800 − 400 = **400 €**",
+      "4. Compruebo: B(19) = B(21) = 399 < 400 ✓",
+    ],
+    note: "Se revisa a sí mismo. Úsalo cuando la nota depende de ello.",
   },
 ] as const;
 
-export const EFFORT_NAMES: { tool: string; levels: [string, string, string] }[] = [
-  { tool: "ChatGPT", levels: ["Instant", "Medio", "Alto / Extra alto"] },
-  { tool: "Claude", levels: ["Esfuerzo bajo", "Esfuerzo medio", "Esfuerzo alto"] },
-  { tool: "Gemini", levels: ["Flash", "Flash razonando", "Pro / Deep Think"] },
-  { tool: "Copilot", levels: ["Respuesta rápida", "Smart", "Think Deeper"] },
-  { tool: "Grok", levels: ["Rápido", "Automático", "Razonamiento"] },
+export const EFFORT_NAMES: { id: Exclude<BrandId, "perplexity">; levels: [string, string, string] }[] = [
+  { id: "chatgpt", levels: ["Instant", "Medio", "Alto / Extra alto"] },
+  { id: "claude", levels: ["Esfuerzo bajo", "Esfuerzo medio", "Esfuerzo alto"] },
+  { id: "gemini", levels: ["Flash", "Flash razonando", "Pro / Deep Think"] },
+  { id: "copilot", levels: ["Respuesta rápida", "Smart", "Think Deeper"] },
+  { id: "grok", levels: ["Rápido", "Automático", "Razonamiento"] },
 ];
 
 /* ---------------- Tokens ---------------- */
 
 export const CHARS_PER_TOKEN_ES = 3.6; // aproximación para texto en español
-export const TOKENS_PER_PAGE = 800; // página de apuntes típica (~2.900 caracteres)
+export const TOKENS_PER_PAGE = 800; // página de apuntes típica
 
-export const CONTEXT_WINDOWS = [
-  { name: "ChatGPT (GPT-6, API)", tokens: 1_050_000, color: "#338ced" },
-  { name: "Claude (API)", tokens: 1_000_000, color: "#e76624" },
-  { name: "Gemini", tokens: 1_000_000, color: "#00a888" },
-  { name: "Grok 4.7 (API)", tokens: 500_000, color: "#e24d8b" },
+export const TOKEN_EXAMPLE = ["La", " infl", "ación", " reduce", " el", " poder", " adquis", "itivo", "."];
+
+export const CONTEXT_WINDOWS: { id: Exclude<BrandId, "perplexity" | "copilot">; label: string; tokens: number }[] = [
+  { id: "chatgpt", label: "ChatGPT (API)", tokens: 1_050_000 },
+  { id: "claude", label: "Claude (API)", tokens: 1_000_000 },
+  { id: "gemini", label: "Gemini", tokens: 1_000_000 },
+  { id: "grok", label: "Grok 4.7 (API)", tokens: 500_000 },
 ];
 
 /* ---------------- Matriz de decisión ---------------- */
@@ -166,71 +201,85 @@ export const TASKS: {
   id: TaskId;
   label: string;
   example: string;
+  brand: BrandId;
   pick: string;
-  pickWhy: string;
-  alt: string;
-  mode: string;
+  why: string;
+  alt: BrandId;
+  altLabel: string;
+  effort: "Bajo" | "Medio" | "Alto";
   tip: string;
 }[] = [
   {
     id: "redactar",
     label: "Redactar",
-    example: "Trabajos, ensayos, correos al profesor",
-    pick: "Claude (Sonnet 5.5)",
-    pickWhy: "Redacta con naturalidad en español y respeta el formato que le pides.",
-    alt: "ChatGPT",
-    mode: "Rápido para el borrador, medio para la estructura.",
-    tip: "Pásale un ejemplo de texto tuyo para que imite tu estilo.",
+    example: "Trabajos y correos",
+    brand: "claude",
+    pick: "Claude",
+    why: "Escribe **natural** y respeta tu formato",
+    alt: "chatgpt",
+    altLabel: "ChatGPT",
+    effort: "Bajo",
+    tip: "Pásale un texto tuyo para que **imite tu estilo**.",
   },
   {
     id: "pdfs",
-    label: "Analizar PDFs y apuntes",
-    example: "Temas de 80 páginas, manuales, sentencias",
-    pick: "Gemini o NotebookLM",
-    pickWhy: "1 M de tokens de contexto y NotebookLM responde citando tus propias fuentes.",
-    alt: "Claude",
-    mode: "Medio.",
-    tip: "Sube solo el tema que toca y dile qué buscar.",
+    label: "PDFs largos",
+    example: "Temas de 80 páginas",
+    brand: "gemini",
+    pick: "Gemini / NotebookLM",
+    why: "Lee **muchísimo texto** y cita la página",
+    alt: "claude",
+    altLabel: "Claude",
+    effort: "Medio",
+    tip: "Sube **solo el tema** que toca y dile qué buscar.",
   },
   {
     id: "mates",
-    label: "Problemas matemáticos",
-    example: "Lagrange, estadística, VAN y TIR",
-    pick: "ChatGPT con razonamiento Alto",
-    pickWhy: "Razona por pasos y puede comprobar el resultado ejecutando código.",
-    alt: "Gemini 3.1 Pro o Claude Opus 5.5",
-    mode: "Alto.",
-    tip: "Pídele que verifique el resultado por un segundo método.",
+    label: "Mates",
+    example: "Lagrange, VAN, estadística",
+    brand: "chatgpt",
+    pick: "ChatGPT (razonamiento Alto)",
+    why: "Razona por pasos y **comprueba con código**",
+    alt: "gemini",
+    altLabel: "Gemini 3.1 Pro",
+    effort: "Alto",
+    tip: "Pídele que lo **verifique por otro método**.",
   },
   {
     id: "actualidad",
-    label: "Datos actualizados",
-    example: "IPC del último mes, Euríbor, noticias",
-    pick: "Perplexity o Gemini con búsqueda",
-    pickWhy: "Buscan en la web y enlazan la fuente de cada dato.",
-    alt: "Grok (actualidad en X) o ChatGPT con búsqueda",
-    mode: "Rápido, y abre siempre la fuente.",
-    tip: "Para datos oficiales, termina en el INE, el BCE o Eurostat.",
+    label: "Datos de hoy",
+    example: "IPC, Euríbor, noticias",
+    brand: "perplexity",
+    pick: "Perplexity o Gemini",
+    why: "Buscan en la web y **enlazan la fuente**",
+    alt: "grok",
+    altLabel: "Grok",
+    effort: "Bajo",
+    tip: "El dato oficial, siempre en **INE, BCE o Eurostat**.",
   },
   {
     id: "excel",
-    label: "Excel y programar",
-    example: "Fórmulas, tablas dinámicas, R o Python",
-    pick: "ChatGPT (análisis de datos)",
-    pickWhy: "Ejecuta código sobre tu archivo y te devuelve tablas y gráficos.",
-    alt: "Claude, o Copilot dentro de Excel si tienes Microsoft 365",
-    mode: "Medio.",
-    tip: "Describe columnas y una fila de ejemplo antes de pedir la fórmula.",
+    label: "Excel y código",
+    example: "Fórmulas, R, Python",
+    brand: "chatgpt",
+    pick: "ChatGPT",
+    why: "Ejecuta código sobre **tu archivo**",
+    alt: "copilot",
+    altLabel: "Copilot en Excel",
+    effort: "Medio",
+    tip: "Describe tus **columnas** antes de pedir la fórmula.",
   },
   {
     id: "examen",
-    label: "Preparar el examen",
-    example: "Tests, flashcards, simulacros",
-    pick: "NotebookLM con tus apuntes",
-    pickWhy: "Genera preguntas, guías y resúmenes solo a partir de tus fuentes.",
-    alt: "Copilot (Estudiar y aprender) o cualquier IA con nuestros prompts",
-    mode: "Medio.",
-    tip: "Pide preguntas con respuestas trampa y la explicación de cada error.",
+    label: "Preparar examen",
+    example: "Tests y flashcards",
+    brand: "gemini",
+    pick: "NotebookLM (Google)",
+    why: "Crea preguntas **solo con tus apuntes**",
+    alt: "copilot",
+    altLabel: "Copilot (modo estudio)",
+    effort: "Medio",
+    tip: "Pide **respuestas trampa** y por qué engañan.",
   },
 ];
 
@@ -239,12 +288,12 @@ export const TASKS: {
 type TaskScores = Record<Exclude<TaskId, "examen">, number>;
 
 /** Valoración orientativa del stand (1-5) por tarea. No es un benchmark oficial. */
-export const MODEL_SCORES: { id: ModelFamily["id"]; name: string; color: string; scores: TaskScores }[] = [
-  { id: "chatgpt", name: "ChatGPT", color: "#338ced", scores: { redactar: 4.5, pdfs: 4, mates: 5, actualidad: 4, excel: 5 } },
-  { id: "claude", name: "Claude", color: "#e76624", scores: { redactar: 5, pdfs: 4.5, mates: 4.5, actualidad: 3.5, excel: 4.5 } },
-  { id: "gemini", name: "Gemini", color: "#00a888", scores: { redactar: 4, pdfs: 5, mates: 4.5, actualidad: 5, excel: 4 } },
-  { id: "copilot", name: "Copilot", color: "#d28e05", scores: { redactar: 4, pdfs: 3, mates: 3.5, actualidad: 4, excel: 4.5 } },
-  { id: "grok", name: "Grok", color: "#e24d8b", scores: { redactar: 3.5, pdfs: 3, mates: 4, actualidad: 5, excel: 3 } },
+export const MODEL_SCORES: { id: Exclude<BrandId, "perplexity">; name: string; color: string; scores: TaskScores }[] = [
+  { id: "chatgpt", name: "ChatGPT", color: BRANDS.chatgpt.color, scores: { redactar: 4.5, pdfs: 4, mates: 5, actualidad: 4, excel: 5 } },
+  { id: "claude", name: "Claude", color: BRANDS.claude.color, scores: { redactar: 5, pdfs: 4.5, mates: 4.5, actualidad: 3.5, excel: 4.5 } },
+  { id: "gemini", name: "Gemini", color: BRANDS.gemini.color, scores: { redactar: 4, pdfs: 5, mates: 4.5, actualidad: 5, excel: 4 } },
+  { id: "copilot", name: "Copilot", color: BRANDS.copilot.color, scores: { redactar: 4, pdfs: 3, mates: 3.5, actualidad: 4, excel: 4.5 } },
+  { id: "grok", name: "Grok", color: BRANDS.grok.color, scores: { redactar: 3.5, pdfs: 3, mates: 4, actualidad: 5, excel: 3 } },
 ];
 
 export const TASK_LABELS: Record<keyof TaskScores, string> = {

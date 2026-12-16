@@ -32,6 +32,8 @@ En `/folleto` también puedes cambiar esos datos solo para el cartel, sin tocar 
 
 Los textos de la presentación están en `src/content/` (modelos, prompts, trucos, test). Las notas de ponente, en `src/content/slides-meta.ts`.
 
+Cada IA tiene su color e insignia en `src/content/brands.ts`. Si quieres usar los logos oficiales, descárgalos del kit de prensa de cada empresa, guárdalos en `public/logos/` y añádelos en `LOGO_FILES` (instrucciones en `public/logos/LEEME.txt`).
+
 ---
 
 ## 2. Puesta en marcha (una sola vez)

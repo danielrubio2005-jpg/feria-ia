@@ -1,0 +1,6 @@
+Logos de las IA (opcional)
+--------------------------
+La presentación muestra cada IA con su color y una insignia con sus iniciales.
+Si quieres usar los logos oficiales, descárgalos del kit de prensa de cada empresa,
+guárdalos aquí en SVG (por ejemplo chatgpt.svg) y añade el nombre del archivo en
+LOGO_FILES dentro de src/content/brands.ts. Se cargan desde aquí, sin depender de internet.

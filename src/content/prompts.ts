@@ -4,39 +4,42 @@ export const PIECES = [
   {
     id: "rol",
     name: "Rol",
-    question: "¿Quién quieres que sea la IA?",
-    example: "Actúa como profesor de Microeconomía de 2º de ADE en una universidad española.",
-    placeholder: "Actúa como profesor de [asignatura] de [curso] en una universidad española.",
+    color: "#5FE3F0",
+    line: "¿**Quién** quieres que sea?",
+    example: "Actúa como profesor de Microeconomía de 2º de ADE.",
+    placeholder: "Actúa como profesor de [asignatura] de [curso].",
   },
   {
     id: "contexto",
-    name: "Contexto académico y tarea",
-    question: "¿Qué estudias, para qué examen y qué necesitas exactamente?",
-    example:
-      "Tengo examen de elasticidades el viernes. El profesor pregunta ejercicios numéricos y una pregunta corta de teoría. Explícame la elasticidad cruzada con un ejercicio resuelto.",
-    placeholder: "Tengo examen de [tema] el [día]. El examen tiene [tipo de preguntas]. Necesito que [tarea].",
+    name: "Contexto y tarea",
+    color: "#4f8ff7",
+    line: "¿**Qué** estudias y qué necesitas?",
+    example: "Tengo examen de elasticidades el viernes. Explícame la elasticidad cruzada con un ejercicio resuelto.",
+    placeholder: "Tengo examen de [tema] el [día]. Necesito que [tarea].",
   },
   {
     id: "restricciones",
     name: "Restricciones",
-    question: "¿Qué debe evitar o respetar?",
-    example: "Usa la notación de clase (Exy). No te saltes pasos. No uses conceptos de cursos superiores.",
-    placeholder: "Usa [notación/método de clase]. No [lo que no quieres]. Máximo [extensión].",
+    color: "#a46cf5",
+    line: "¿Qué debe **evitar**?",
+    example: "Usa la notación de clase. No te saltes pasos.",
+    placeholder: "Usa [notación de clase]. No [lo que no quieres].",
   },
   {
     id: "formato",
-    name: "Formato de salida",
-    question: "¿Cómo quieres la respuesta?",
-    example: "1) Definición en 2 líneas 2) Fórmula 3) Ejercicio paso a paso 4) Tabla resumen de casos (sustitutivos, complementarios, independientes).",
-    placeholder: "Responde en: [tabla / pasos numerados / esquema / 200 palabras].",
+    name: "Formato",
+    color: "#E9B949",
+    line: "¿**Cómo** quieres la respuesta?",
+    example: "Fórmula, ejercicio paso a paso y tabla resumen.",
+    placeholder: "Responde en [tabla / pasos / esquema].",
   },
   {
     id: "verificacion",
     name: "Verificación",
-    question: "¿Cómo comprueba que lo ha hecho bien?",
-    example:
-      "Al final, revisa los cálculos, señala el paso donde más fallan los alumnos y hazme 3 preguntas tipo test para ver si lo he entendido.",
-    placeholder: "Al final, revisa [cálculos/supuestos], indica tu nivel de confianza y hazme [n] preguntas para comprobar que lo he entendido.",
+    color: "#6ee7a8",
+    line: "¿Cómo **comprueba** que está bien?",
+    example: "Revisa los cálculos y hazme 3 preguntas tipo test.",
+    placeholder: "Revisa [cálculos] y hazme [n] preguntas para comprobar que lo he entendido.",
   },
 ] as const;
 
@@ -44,34 +47,33 @@ export const PIECES = [
 
 export const COMPARISONS = [
   {
-    id: "micro",
-    subject: "Microeconomía",
-    amateur: "explícame la elasticidad",
-    amateurOut:
-      "La elasticidad es una medida de cómo responde una variable ante cambios en otra. En economía hay varios tipos de elasticidad, como la elasticidad precio de la demanda, la elasticidad renta y la elasticidad cruzada. Es un concepto muy importante para entender los mercados…",
-    pro: "Actúa como profesor de Microeconomía de 2º de ADE. Tengo examen el viernes con ejercicios numéricos de elasticidad precio y cruzada. Explícame la elasticidad cruzada usando la notación Exy, sin saltarte pasos. Formato: definición en 2 líneas, fórmula, un ejercicio resuelto con datos y una tabla de interpretación. Al final, dime el error más típico y hazme 2 preguntas tipo test.",
-    proOut:
-      "**Definición.** Mide cuánto cambia la cantidad demandada de X cuando varía el precio de Y.\n\n**Fórmula.** Exy = (ΔQx/Qx) / (ΔPy/Py)\n\n**Ejercicio.** Py sube de 2 € a 2,20 € (+10 %) y Qx pasa de 100 a 108 (+8 %). Exy = 8 % / 10 % = **0,8 > 0 → sustitutivos**.\n\n| Exy | Relación |\n|---|---|\n| > 0 | Sustitutivos |\n| < 0 | Complementarios |\n| = 0 | Independientes |\n\n**Error típico:** usar el precio de X en el denominador.\n\n**Test:** 1) Si Exy = −1,2, ¿qué relación hay?…",
-  },
-  {
     id: "conta",
     subject: "Contabilidad",
     amateur: "hazme el asiento de una compra",
-    amateurOut:
-      "Para registrar una compra se carga la cuenta de compras y se abona la de proveedores o caja. El importe dependerá de la operación. Si hay IVA, también hay que tenerlo en cuenta en el asiento…",
-    pro: "Actúa como profesor de Contabilidad Financiera (PGC español). Contexto: compro mercaderías por 5.000 € + 21 % de IVA, con un descuento comercial del 2 % en factura, a pagar en 60 días. Haz el asiento en una tabla Debe/Haber con número y nombre de cuenta. No uses cuentas que no estén en el PGC. Explica cada línea en una frase y comprueba que Debe = Haber.",
+    amateurOut: "Se carga Compras y se abona Proveedores. El importe depende de la operación…",
+    pro: "Actúa como profesor de Contabilidad (PGC). Compro mercaderías por 5.000 € + 21 % IVA, con un 2 % de descuento en factura, a 60 días. Haz el asiento en tabla Debe/Haber con número de cuenta y comprueba que cuadra.",
     proOut:
-      "| Cuenta | Debe | Haber |\n|---|---|---|\n| (600) Compras de mercaderías | 4.900,00 | |\n| (472) HP, IVA soportado | 1.029,00 | |\n| (400) Proveedores | | 5.929,00 |\n\n- El descuento comercial en factura **reduce el precio**: 5.000 × 0,98 = 4.900.\n- IVA: 4.900 × 21 % = 1.029.\n- Pago a 60 días → deuda con (400) Proveedores.\n\n✅ Comprobación: Debe 5.929,00 = Haber 5.929,00.",
+      "| Cuenta | Debe | Haber |\n|---|---:|---:|\n| (600) Compras | 4.900 | |\n| (472) IVA soportado | 1.029 | |\n| (400) Proveedores | | 5.929 |\n\n✅ **Debe = Haber**. El descuento reduce el precio: 5.000 × 0,98.",
+    chart: null,
+  },
+  {
+    id: "macro",
+    subject: "Macroeconomía",
+    amateur: "explícame el IS-LM",
+    amateurOut: "El modelo IS-LM relaciona el mercado de bienes y el mercado de dinero. Es muy importante en macroeconomía…",
+    pro: "Actúa como profesor de Macro. En el examen piden gráficos. Explica el efecto de una política fiscal expansiva en el IS-LM (corto plazo, economía cerrada): qué curva se mueve, efecto en Y e i, y el efecto expulsión. Formato: gráfico + 3 puntos.",
+    proOut: "1. ↑G → la **IS se desplaza a la derecha**\n2. **Sube la renta (Y)** y **sube el tipo (i)**\n3. El ↑i frena la inversión: **efecto expulsión**",
+    chart: "islm",
   },
   {
     id: "esta",
     subject: "Estadística",
     amateur: "qué es un p valor",
-    amateurOut:
-      "El p-valor es la probabilidad asociada a un contraste de hipótesis. Si el p-valor es pequeño se rechaza la hipótesis nula. Normalmente se usa un nivel de significación del 5 %…",
-    pro: "Actúa como profesor de Estadística II. Tengo esta salida de Excel de un contraste t para la media: t = 2,31; p-valor = 0,027; α = 0,05; H0: μ = 50. Explícame paso a paso qué significa, toma la decisión y escribe la conclusión como la pondría en el examen (en el lenguaje del enunciado). Después dime qué cambiaría con α = 0,01.",
+    amateurOut: "El p-valor es una probabilidad que se usa en los contrastes. Si es pequeño se rechaza la hipótesis…",
+    pro: "Actúa como profesor de Estadística II. Salida de Excel: t = 2,31; p-valor = 0,027; α = 0,05; H0: μ = 50. Explica la decisión paso a paso y escribe la conclusión como en el examen. ¿Qué cambia con α = 0,01?",
     proOut:
-      "1. **Qué mide el p-valor:** la probabilidad de obtener un estadístico tan extremo como t = 2,31 *si H0 fuera cierta*.\n2. **Decisión:** p = 0,027 < α = 0,05 → **se rechaza H0**.\n3. **Conclusión de examen:** «Con un nivel de significación del 5 %, hay evidencia estadística suficiente para afirmar que la media poblacional es distinta de 50».\n4. **Con α = 0,01:** 0,027 > 0,01 → **no se rechaza H0**. El resultado depende del nivel exigido.\n\n⚠️ El p-valor **no** es la probabilidad de que H0 sea cierta.",
+      "**p = 0,027 < 0,05 → se rechaza H0**\n\n«Al 5 %, hay evidencia de que la media **es distinta de 50**».\n\nCon α = 0,01: 0,027 > 0,01 → **no se rechaza**.",
+    chart: null,
   },
 ] as const;
 

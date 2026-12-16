@@ -49,7 +49,7 @@ export const SLIDES: SlideMeta[] = [
   {
     id: "ecosistema",
     section: "1 · Fundamentos",
-    title: "Ecosistema de modelos",
+    title: "Las 5 grandes IA",
     minutes: 4,
     interactive: true,
     notes: [
@@ -61,11 +61,11 @@ export const SLIDES: SlideMeta[] = [
   {
     id: "razonamiento",
     section: "1 · Fundamentos",
-    title: "Niveles de esfuerzo",
+    title: "¿Rápido o pensando?",
     minutes: 3,
     interactive: true,
     notes: [
-      "Moved el selector bajo → medio → alto en directo.",
+      "Moved el selector bajo → medio → alto: la misma pregunta cambia de respuesta.",
       "Regla práctica: rápido para redactar y dudas sueltas; alto para problemas de varios pasos (optimización, contrastes, VAN).",
       "Más razonamiento = más espera y gasta antes tu cuota gratuita.",
     ],
@@ -85,7 +85,7 @@ export const SLIDES: SlideMeta[] = [
   {
     id: "matriz",
     section: "1 · Fundamentos",
-    title: "Qué modelo para cada tarea",
+    title: "¿Qué IA para cada tarea?",
     minutes: 3,
     interactive: true,
     notes: [
@@ -96,7 +96,7 @@ export const SLIDES: SlideMeta[] = [
   {
     id: "ranking",
     section: "1 · Fundamentos",
-    title: "Ranking por carrera",
+    title: "El podio de tu carrera",
     minutes: 2,
     interactive: true,
     notes: [
@@ -107,21 +107,21 @@ export const SLIDES: SlideMeta[] = [
   {
     id: "amateur-pro",
     section: "2 · Prompts",
-    title: "Amateur vs. profesional",
+    title: "Misma duda, dos resultados",
     minutes: 3,
     notes: [
-      "Mostrad primero el prompt amateur y su respuesta genérica; luego el profesional.",
+      "Cambiad de asignatura (Contabilidad, Macro con gráfico IS-LM, Estadística) y comparad los dos chats.",
       "Que lean la diferencia: nivel, notación, formato y autoevaluación.",
     ],
   },
   {
     id: "framework",
     section: "2 · Prompts",
-    title: "Las 5 piezas",
+    title: "La fórmula de las 5 piezas",
     minutes: 4,
     interactive: true,
     notes: [
-      "Liberad la navegación: que cada uno construya su prompt con su asignatura.",
+      "Pasad el ratón por cada pieza: se ilumina su parte del prompt. Luego «Construye el tuyo» con navegación libre.",
       "Rol, Contexto, Restricciones, Formato y Verificación. La última es la que nadie usa y la que más nota da.",
     ],
   },
@@ -150,7 +150,7 @@ export const SLIDES: SlideMeta[] = [
   {
     id: "errores",
     section: "3 · Trucos",
-    title: "Errores que hacen suspender",
+    title: "Suspende vs. aprueba",
     minutes: 2,
     notes: ["Lo más importante: nunca copiar un cálculo o una cita sin auditarlo.", "Normativa: preguntad al profesor qué uso de IA permite."],
   },
