@@ -21,7 +21,7 @@ import {
   Zap,
 } from "lucide-react";
 import { eventConfig } from "@config/event";
-import { BRANDS } from "@/content/brands";
+import { BRANDS, LOGO_FILES } from "@/content/brands";
 import {
   CHARS_PER_TOKEN_ES,
   CONTEXT_WINDOWS,
@@ -224,6 +224,9 @@ export function SlideEcosistema() {
         })}
       </div>
 
+      {Object.keys(LOGO_FILES).length > 0 && (
+        <p className="mt-2 text-xs text-faint">Logos propiedad de sus respectivas empresas, usados solo para identificar cada herramienta.</p>
+      )}
       <AnimatePresence mode="wait">
         <motion.div
           key={f.id}

@@ -201,7 +201,12 @@ function Dashboard({ onOut }: { onOut: () => void }) {
         {statsError && <p className="mb-4 rounded-xl border border-bad/50 bg-bad/10 p-3 text-sm">{statsError}</p>}
         {tab === "directo" && <Directo live={live} accept={accept} students={students} />}
         {tab === "difusion" && <Difusion stats={stats} />}
-        {tab === "estadisticas" && <Estadisticas stats={stats} />}
+        {tab === "estadisticas" && (
+          <>
+            <Estadisticas stats={stats} />
+            <ResetPanel onDone={loadStats} />
+          </>
+        )}
         {tab === "regalos" && <Regalos stats={stats} reload={loadStats} />}
       </div>
     </main>
@@ -577,6 +582,54 @@ function Estadisticas({ stats }: { stats: Stats | null }) {
         </div>
       </Panel>
     </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+function ResetPanel({ onDone }: { onDone: () => void }) {
+  const [confirm, setConfirm] = useState("");
+  const [withRegs, setWithRegs] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+  return (
+    <section className="mt-5 rounded-[var(--radius-card)] border border-bad/50 bg-bad/5 p-5">
+      <h2 className="text-lg font-bold text-white">Borrar datos de prueba</h2>
+      <p className="mt-1 text-sm text-mist">
+        Vacía encuestas, tests, valoraciones, correos del regalo, uso del asistente y conectados, y vuelve a la diapositiva 1. No se puede deshacer:
+        exporta antes los CSV si los quieres guardar.
+      </p>
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        <label className="flex items-center gap-2 text-sm text-mist">
+          <input type="checkbox" className="h-4 w-4 accent-[#ff8a8a]" checked={withRegs} onChange={(e) => setWithRegs(e.target.checked)} />
+          Borrar también los inscritos
+        </label>
+        <input
+          className="field !w-44 !py-2 text-sm"
+          placeholder="Escribe BORRAR"
+          value={confirm}
+          onChange={(e) => setConfirm(e.target.value)}
+          aria-label="Confirmación"
+        />
+        <button
+          className="btn !py-2 text-sm bg-bad text-navy-950 hover:bg-white"
+          disabled={confirm !== "BORRAR" || busy}
+          onClick={async () => {
+            setBusy(true);
+            setMsg("");
+            const res = await postJson("/api/admin/reset", { confirm, includeRegistrations: withRegs }, 0);
+            setBusy(false);
+            setMsg(res.ok ? "Datos borrados. Todo listo para la feria." : res.error);
+            if (res.ok) {
+              setConfirm("");
+              onDone();
+            }
+          }}
+        >
+          {busy ? "Borrando…" : "Borrar datos de prueba"}
+        </button>
+      </div>
+      {msg && <p className="mt-3 text-sm text-ink">{msg}</p>}
+    </section>
   );
 }
 

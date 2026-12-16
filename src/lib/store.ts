@@ -34,7 +34,9 @@ export interface Store {
   setLive(patch: Partial<Omit<LiveState, "updatedAt">>): Promise<LiveState>;
   logChat(entry: ChatLog): Promise<void>;
   countChat(q: ChatCountQuery): Promise<number>;
-  /** Solo modo demo: presencia por latido */
+  /** Borra los datos de prueba (y opcionalmente los inscritos) y reinicia la presentación */
+  resetData(opts: { includeRegistrations: boolean }): Promise<void>;
+  /** Presencia por latido */
   heartbeat(clientId: string, role: string): Promise<void>;
   countPresence(): Promise<number>;
 }
@@ -162,6 +164,17 @@ const memoryStore: Store = {
   },
   async heartbeat(clientId, role) {
     mem().presence.set(clientId, { role, at: Date.now() });
+  },
+  async resetData({ includeRegistrations }) {
+    const m = mem();
+    m.surveys.clear();
+    m.quiz.clear();
+    m.feedback.clear();
+    m.leads = [];
+    m.chat = [];
+    m.presence.clear();
+    if (includeRegistrations) m.registrations = [];
+    m.live = defaultLive();
   },
   async countPresence() {
     const limit = Date.now() - 45_000;
@@ -390,6 +403,21 @@ const supabaseStore: Store = {
     const res = await query;
     if (res.error) throw new Error(res.error.message);
     return res.count ?? 0;
+  },
+  async resetData({ includeRegistrations }) {
+    const del = async (table: string, col: string) => {
+      const res = await sb().from(table).delete().not(col, "is", null);
+      if (res.error) throw new Error(`Supabase (${table}): ${res.error.message}`);
+    };
+    await del("survey_responses", "session_id");
+    await del("quiz_results", "session_id");
+    await del("feedback", "session_id");
+    await del("gift_leads", "id");
+    await del("chat_usage", "id");
+    await del("live_presence", "client_id");
+    if (includeRegistrations) await del("registrations", "id");
+    liveCache = null;
+    await this.setLive({ slideId: FIRST_SLIDE_ID, locked: true, showQr: false });
   },
   async heartbeat(clientId, role) {
     const res = await sb()
