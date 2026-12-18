@@ -4,6 +4,7 @@ import { forwardRef, type CSSProperties } from "react";
 import { BrandMark } from "../ui/Brand";
 import { ModelBadge } from "../ui/ModelBadge";
 import { QR } from "../ui/QR";
+import { eventConfig, placeLabel, timeLabel } from "@config/event";
 
 export type PosterFormat = "post" | "story" | "a4";
 export const FORMATS: Record<
@@ -247,7 +248,7 @@ function Burst({ size, k }: { size: number; k: number }) {
               marginTop: size * 0.02,
             }}
           >
-            45 minutos
+            {eventConfig.durationMin} minutos
           </div>
         </div>
       </div>

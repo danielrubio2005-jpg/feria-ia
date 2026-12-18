@@ -115,7 +115,7 @@ Está en `/admin → Difusión` con botón «Copiar para WhatsApp» y se actuali
 ```
 📊 ¿Cansado de estudiar horas sin avanzar o de usar la IA solo para pedir resúmenes básicos?
 
-El *Jueves 17 de diciembre (hora por confirmar)* montamos *Aprueba con IA* en la Facultad de Ciencias Económicas de la Universidad de Alcalá (UAH). Son 45 minutos 100 % prácticos con tu portátil: ChatGPT, Claude, Gemini, Copilot, Grok.
+El *Jueves 17 de diciembre (hora por confirmar)* montamos *Aprueba con IA* en la Facultad de Ciencias Económicas de la Universidad de Alcalá (UAH). Son 15 minutos 100 % prácticos con tu portátil: ChatGPT, Claude, Gemini, Copilot, Grok.
 
 Vas a aprender:
 ✅ Qué modelo usar para cada tarea (y cuándo merece la pena el modo razonamiento)

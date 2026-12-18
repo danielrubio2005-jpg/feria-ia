@@ -296,7 +296,7 @@ function Directo({ live, accept, students }: { live: LiveState | null; accept: (
                     <span className="mr-2 tabular-nums opacity-70">{i + 1}</span>
                     {s.title}
                   </span>
-                  <span className="shrink-0 text-xs tabular-nums opacity-70">{s.minutes}′</span>
+                  <span className="shrink-0 text-xs tabular-nums opacity-70">{String(s.minutes).replace(".", ",")}′</span>
                 </button>
               </li>
             );
@@ -322,7 +322,7 @@ function Directo({ live, accept, students }: { live: LiveState | null; accept: (
               {idx + 1}. {meta.title}
             </h2>
             <span className="text-sm text-muted">
-              {meta.section} · {meta.minutes} min
+              {meta.section} · {String(meta.minutes).replace(".", ",")} min
             </span>
           </div>
           <ul className="mt-3 space-y-2">

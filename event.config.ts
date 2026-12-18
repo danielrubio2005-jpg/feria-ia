@@ -33,7 +33,7 @@ export const eventConfig = {
   endTime: null as string | null, // ej. "12:45"
 
   /** Duración aproximada en minutos */
-  durationMin: 45,
+  durationMin: 15,
 
   /** Lugar */
   faculty: "Facultad de Ciencias Económicas",
